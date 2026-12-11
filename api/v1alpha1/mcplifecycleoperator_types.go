@@ -39,6 +39,18 @@ type Distribution struct {
 	Version string `json:"version,omitempty"`
 }
 
+// GuardrailsInfo describes the guardrails state of an MCPGatewayExtension.
+// When the MCPGatewayExtension has no GuardrailsResolved condition this struct
+// is nil, allowing consumers to distinguish "no guardrails configured" from
+// "guardrails configured but not yet resolved".
+// +kubebuilder:object:generate=true
+type GuardrailsInfo struct {
+	// Resolved indicates whether the GuardrailsResolved condition is True.
+	Resolved bool `json:"resolved"`
+	// Message is the human-readable message from the GuardrailsResolved condition.
+	Message string `json:"message,omitempty"`
+}
+
 // MCPGatewayInfo describes a discovered MCPGatewayExtension and its target Gateway.
 // +kubebuilder:object:generate=true
 type MCPGatewayInfo struct {
@@ -48,6 +60,9 @@ type MCPGatewayInfo struct {
 	Namespace string `json:"namespace"`
 	// Ready indicates whether the MCPGatewayExtension has a Ready=True condition.
 	Ready bool `json:"ready"`
+	// Guardrails describes the guardrails state. Nil when the MCPGatewayExtension
+	// has no GuardrailsResolved condition (i.e. no guardrails are configured).
+	Guardrails *GuardrailsInfo `json:"guardrails,omitempty"`
 	// Gateway is the target Gateway referenced by the MCPGatewayExtension.
 	Gateway GatewayRef `json:"gateway"`
 }
