@@ -73,7 +73,7 @@ tidy: ## Tidy Go dependencies.
 
 .PHONY: verify
 verify: manifests generate fmt tidy ## Verify generated code, formatting, and dependencies are up-to-date.
-	go test ./tools/source-update
+	go test ./tools/source-update ./test/build-contract
 	@if ! git diff --exit-code --name-only || [ -n "$$(git ls-files --others --exclude-standard)" ]; then \
 		echo "ERROR: generated files are out of date. Run 'make manifests generate fmt' and commit the result."; \
 		echo -e '\nDifference:\n'; \
@@ -85,11 +85,13 @@ verify: manifests generate fmt tidy ## Verify generated code, formatting, and de
 
 .PHONY: test
 test: manifests generate fmt vet ## Run unit tests with coverage.
-	go test ./api/... ./internal/... ./cmd/... ./tools/source-update -coverprofile cover.out
+	go test ./api/... ./internal/... ./cmd/... \
+		./test/build-contract ./tools/source-update -coverprofile cover.out
 
 .PHONY: unit-test
 unit-test: ## Run unit tests (no codegen prerequisites).
-	go test ./api/... ./internal/... ./cmd/... ./tools/source-update
+	go test ./api/... ./internal/... ./cmd/... \
+		./test/build-contract ./tools/source-update
 
 .PHONY: kind-create
 kind-create: ## Create a Kind cluster with a local registry.
